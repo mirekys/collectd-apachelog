@@ -303,7 +303,16 @@ if len(sys.argv) > 1 and sys.argv[1] == 'debug':
         alog.shutdown()
 else:
     import collectd
-    alog = ApacheLog()
-    collectd.register_config(alog.configure)
-    collectd.register_read(alog.read)
-    collectd.register_shutdown(alog.shutdown)
+
+    def configure_site(conf):
+        """ Collectd calls this once for each <Module apachelog> block, so
+            each one needs its own ApacheLog instance """
+        alog = ApacheLog()
+        alog.configure(conf)
+        # By default collectd names callbacks after the module, and it rejects
+        # duplicate names, so make them unique.
+        name = 'apachelog.%s' % alog.plugin_name
+        collectd.register_read(alog.read, name=name)
+        collectd.register_shutdown(alog.shutdown, name=name)
+
+    collectd.register_config(configure_site)

@@ -26,6 +26,20 @@
 </Plugin>
 ```
 
+To monitor more than one site, add a `<Module apachelog>` block for each. Every block must have a different `Name`:
+```
+        <Module apachelog>
+                Name "siteA_requests"
+                AccessLog "/var/log/apache2/siteA-access.log"
+                AccessLogFormat "%h %l %u %t \"%r\" %>s %b"
+        </Module>
+        <Module apachelog>
+                Name "siteB_requests"
+                AccessLog "/var/log/apache2/siteB-access.log"
+                AccessLogFormat "%h %l %u %t \"%r\" %>s %b"
+        </Module>
+```
+
 # Output
 
 Output of the plugin is dependent mainly on the *Access_log_format* that you specify. It is used by the *apache-log-parser* which then returns specific keys & values depending on format.
